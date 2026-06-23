@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Fondo blanco -->
+  <rect width="64" height="64" rx="12" fill="#ffffff"/>
+  
+  <!-- Cuerpo de la cebolla con borde negro grueso -->
+  <ellipse cx="32" cy="38" rx="24" ry="22" fill="#c8a050" stroke="#000000" stroke-width="4"/>
+  
+  <!-- Capas internas -->
+  <ellipse cx="32" cy="38" rx="18" ry="16" fill="#d4b86a" stroke="#000000" stroke-width="2.5"/>
+  <ellipse cx="32" cy="38" rx="12" ry="11" fill="#e0ca8a" stroke="#000000" stroke-width="2.5"/>
+  <ellipse cx="32" cy="38" rx="6" ry="6" fill="#ecdbb5" stroke="#000000" stroke-width="2"/>
+  
+  <!-- Centro -->
+  <circle cx="32" cy="38" r="2.5" fill="#f5eed6" stroke="#000000" stroke-width="1.5"/>
+  
+  <!-- Hojas con borde negro grueso -->
+  <path d="M28 16 Q24 0 20 -12" stroke="#000000" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M28 16 Q24 0 20 -12" stroke="#4a8e2e" stroke-width="6" fill="none" stroke-linecap="round"/>
+  
+  <path d="M32 14 Q32 -2 34 -14" stroke="#000000" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M32 14 Q32 -2 34 -14" stroke="#5a9e3e" stroke-width="6" fill="none" stroke-linecap="round"/>
+  
+  <path d="M36 16 Q40 0 44 -12" stroke="#000000" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M36 16 Q40 0 44 -12" stroke="#4a8e2e" stroke-width="6" fill="none" stroke-linecap="round"/>
+  
+  <!-- Hojas secundarias -->
+  <path d="M26 18 Q20 4 14 -8" stroke="#000000" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M26 18 Q20 4 14 -8" stroke="#3d7a25" stroke-width="4" fill="none" stroke-linecap="round"/>
+  
+  <path d="M38 18 Q44 4 50 -8" stroke="#000000" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M38 18 Q44 4 50 -8" stroke="#3d7a25" stroke-width="4" fill="none" stroke-linecap="round"/>
+  
+  <!-- Raíces con borde negro grueso -->
+  <line x1="20" y1="58" x2="16" y2="64" stroke="#000000" stroke-width="6" stroke-linecap="round"/>
+  <line x1="20" y1="58" x2="16" y2="64" stroke="#b8956a" stroke-width="3" stroke-linecap="round"/>
+  
+  <line x1="32" y1="60" x2="32" y2="66" stroke="#000000" stroke-width="6" stroke-linecap="round"/>
+  <line x1="32" y1="60" x2="32" y2="66" stroke="#b8956a" stroke-width="3" stroke-linecap="round"/>
+  
+  <line x1="44" y1="58" x2="48" y2="64" stroke="#000000" stroke-width="6" stroke-linecap="round"/>
+  <line x1="44" y1="58" x2="48" y2="64" stroke="#b8956a" stroke-width="3" stroke-linecap="round"/>
+  
+  <!-- Líneas de capas con borde negro -->
+  <path d="M10 32 Q32 26 54 32" stroke="#000000" stroke-width="3.5" fill="none" opacity="0.6"/>
+  <path d="M10 32 Q32 26 54 32" stroke="#b8956a" stroke-width="2" fill="none" opacity="0.4"/>
+  
+  <path d="M10 42 Q32 36 54 42" stroke="#000000" stroke-width="3.5" fill="none" opacity="0.6"/>
+  <path d="M10 42 Q32 36 54 42" stroke="#b8956a" stroke-width="2" fill="none" opacity="0.4"/>
+  
+  <path d="M14 50 Q32 44 50 50" stroke="#000000" stroke-width="3" fill="none" opacity="0.5"/>
+  <path d="M14 50 Q32 44 50 50" stroke="#b8956a" stroke-width="1.5" fill="none" opacity="0.3"/>
+</svg>

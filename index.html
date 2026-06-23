@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Medida – Registro de Transplantada | BoyCode</title>
+
+<!-- ═══ SEO ═══ -->
+<meta name="description" content="App de campo para digitalizar medidas de transplantada de cebolla. Reemplaza el proceso manual de papel y calculadora. Desarrollada por BoyCode – Carlos Arévalo, Samacá, Boyacá, Colombia."/>
+<meta name="keywords" content="transplantada cebolla, medida campo, boycode, samacá, boyacá, agricultura colombia, app campo, registro obreros"/>
+<meta name="author" content="Carlos Arévalo – BoyCode"/>
+<meta name="robots" content="index, follow"/>
+<meta name="theme-color" content="#1A7A3C"/>
+
+<!-- ═══ Open Graph (vista previa en WhatsApp, Facebook, LinkedIn) ═══ -->
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="Medida – Registro de Transplantada"/>
+<meta property="og:description" content="App de campo para digitalizar medidas de transplantada de cebolla. BoyCode – Samacá, Boyacá."/>
+<meta property="og:image" content="icon-512.png"/>
+<meta property="og:locale" content="es_CO"/>
+
+<!-- ═══ PWA ═══ -->
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="apple-touch-icon.png"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Medida"/>
+
+<!-- ═══ Favicon ═══ -->
+<link rel="icon" type="image/x-icon" href="favicon.ico"/>
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"/>
+<link rel="icon" type="image/png" sizes="16x16" href="icon-16.png"/>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --verde: #1A7A3C;
+    --verde-oscuro: #145C2E;
+    --verde-claro: #E6F4EC;
+    --verde-btn-hover: #158A3A;
+    --borde: #C8D8CE;
+    --borde-fuerte: #A0BCA8;
+    --fondo: #F0F4F1;
+    --fondo-tarjeta: #FFFFFF;
+    --fondo-input: #F7FAF8;
+    --texto: #0F1F14;
+    --texto-secundario: #4A6652;
+    --texto-suave: #8AAA92;
+    --acento-pend: #B45000;
+    --fondo-pend: #FFF3E8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== PANTALLA (sistema de vistas) ===== */
+  .pantalla { display: none; min-height: 100vh; flex-direction: column; }
+  .pantalla.activa { display: flex; }
+
+  /* ===== SPLASH ===== */
+  #pantalla-splash {
+    align-items: center;
+    justify-content: center;
+    background: #0D3D1F;
+    position: relative;
+    overflow: hidden;
+  }
+  #pantalla-splash::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 60%, #1A6635 0%, transparent 70%);
+  }
+  .logo-splash {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    animation: aparecer 0.8s ease-out;
+  }
+  .logo-splash h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem;
+    letter-spacing: 0.15em;
+    color: #FFFFFF;
+    line-height: 1;
+  }
+  .logo-splash p {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.4em;
+    color: #7AC49A;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .logo-splash .app-nombre {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.25em;
+    color: #B0DFC0;
+    margin-top: 18px;
+    text-transform: uppercase;
+  }
+  .barra-carga {
+    width: 160px;
+    height: 3px;
+    background: rgba(255,255,255,0.15);
+    margin: 24px auto 0;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .barra-carga-progreso {
+    height: 100%;
+    background: #FFFFFF;
+    width: 0%;
+    transition: width 2.8s ease-in-out;
+    border-radius: 2px;
+  }
+  @keyframes aparecer { from { opacity:0; transform:scale(0.92); } to { opacity:1; transform:scale(1); } }
+
+  /* ===== HEADER GLOBAL ===== */
+  .app-header {
+    background: var(--fondo-tarjeta);
+    border-bottom: 2px solid var(--borde);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .app-header .marca {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.12em;
+    color: var(--verde-oscuro);
+  }
+
+  /* ===== BOTONES ===== */
+  .btn-primario {
+    background: var(--verde);
+    color: #FFFFFF;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.12s, box-shadow 0.18s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(26,122,60,0.25);
+  }
+  .btn-primario:hover { background: var(--verde-btn-hover); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(26,122,60,0.35); }
+  .btn-primario:active { transform: translateY(0); box-shadow: 0 1px 4px rgba(26,122,60,0.2); }
+
+  .btn-secundario {
+    background: var(--fondo-tarjeta);
+    color: var(--texto-secundario);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 13px 24px;
+    border: 1.5px solid var(--borde-fuerte);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: border-color 0.18s, color 0.18s, background 0.18s;
+  }
+  .btn-secundario:hover { border-color: var(--verde); color: var(--verde); background: var(--verde-claro); }
+
+  .btn-icono {
+    background: var(--fondo-tarjeta);
+    border: 1.5px solid var(--borde);
+    border-radius: 7px;
+    padding: 8px 10px;
+    cursor: pointer;
+    color: var(--texto-secundario);
+    font-size: 1.1rem;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-icono:hover { border-color: var(--verde); color: var(--verde); background: var(--verde-claro); }
+
+  /* ===== MAIN PANTALLA 2 ===== */
+  #pantalla-inicio .main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    gap: 16px;
+  }
+  .titulo-seccion {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.1em;
+    color: var(--texto);
+    margin-bottom: 8px;
+  }
+
+  /* ===== PANTALLA 3 – CONTRATO ===== */
+  #pantalla-contrato { background: var(--fondo); }
+  .header-contrato {
+    background: var(--fondo-tarjeta);
+    border-bottom: 2px solid var(--borde);
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .header-contrato .fila-1 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .campo-header {
+    background: var(--fondo-input);
+    border: 1.5px solid var(--borde);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--texto);
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.88rem;
+    flex: 1;
+    min-width: 0;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .campo-header:focus { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(26,122,60,0.12); }
+  .campo-header::placeholder { color: var(--texto-suave); }
+
+  /* ===== LISTA DE OBREROS ===== */
+  .lista-obreros {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tarjeta-obrero {
+    background: var(--fondo-tarjeta);
+    border: 1.5px solid var(--borde);
+    border-radius: 10px;
+    padding: 12px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    position: relative;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .tarjeta-obrero:focus-within { border-color: var(--verde); box-shadow: 0 2px 10px rgba(26,122,60,0.12); }
+  .tarjeta-obrero.pagado { border-left: 4px solid var(--verde); background: #F6FBF8; }
+  .tarjeta-obrero.pendiente { border-left: 4px solid var(--acento-pend); background: var(--fondo-tarjeta); }
+
+  .obrero-fila1 {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .campo-obrero {
+    background: var(--fondo-input);
+    border: 1.5px solid var(--borde);
+    border-radius: 6px;
+    padding: 8px 10px;
+    color: var(--texto);
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.88rem;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .campo-obrero:focus { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(26,122,60,0.10); }
+  .campo-obrero::placeholder { color: var(--texto-suave); }
+
+  .etiqueta-mini {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--texto-secundario);
+    margin-bottom: 3px;
+    font-weight: 600;
+  }
+  .valor-campo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--verde-oscuro);
+  }
+
+  .num-obrero {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: var(--texto-suave);
+    min-width: 28px;
+  }
+
+  .select-estado {
+    background: var(--fondo-input);
+    border: 1.5px solid var(--borde);
+    border-radius: 6px;
+    padding: 7px 8px;
+    color: var(--texto-secundario);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .select-estado:focus { border-color: var(--verde); }
+  .select-estado.pagado { color: var(--verde-oscuro); border-color: var(--verde); background: var(--verde-claro); }
+  .select-estado.pendiente { color: var(--acento-pend); border-color: #E8B080; background: var(--fondo-pend); }
+
+  /* ===== FOOTER FIJO CONTRATO ===== */
+  .footer-contrato {
+    background: var(--fondo-tarjeta);
+    border-top: 2px solid var(--borde);
+    padding: 14px 16px;
+    flex-shrink: 0;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+  }
+  .footer-totales {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .total-item {
+    background: var(--verde-claro);
+    border: 1.5px solid var(--borde);
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .total-valor {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.35rem;
+    color: var(--verde-oscuro);
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+  .total-etiqueta {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--texto-secundario);
+    margin-top: 3px;
+    font-weight: 600;
+  }
+
+  /* ===== MODAL CONFIGURACIÓN ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.abierto { display: flex; }
+  .modal-caja {
+    background: var(--fondo-tarjeta);
+    border: 1.5px solid var(--borde);
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    max-width: 340px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+  }
+  .modal-titulo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.1em;
+    color: var(--verde-oscuro);
+    margin-bottom: 20px;
+  }
+  .campo-modal {
+    background: var(--fondo-input);
+    border: 1.5px solid var(--borde);
+    border-radius: 6px;
+    padding: 10px 12px;
+    color: var(--texto);
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.9rem;
+    width: 100%;
+    outline: none;
+    margin-bottom: 12px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .campo-modal:focus { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(26,122,60,0.10); }
+  .label-modal {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--texto-secundario);
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: block;
+  }
+
+  /* ===== PANTALLA 4 – CONTRATOS PREVIOS ===== */
+  #pantalla-previos { background: var(--fondo); }
+  .lista-contratos {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tarjeta-contrato {
+    background: var(--fondo-tarjeta);
+    border: 1.5px solid var(--borde);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .tarjeta-contrato:hover { border-color: var(--verde); box-shadow: 0 4px 16px rgba(26,122,60,0.12); }
+  .contrato-nombre {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--texto);
+    letter-spacing: 0.03em;
+  }
+  .contrato-meta {
+    font-size: 0.82rem;
+    color: var(--texto-secundario);
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .contrato-meta span { color: var(--texto-secundario); }
+  .contrato-acciones {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .btn-accion {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 7px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+    border: 1.5px solid;
+    transition: all 0.15s;
+  }
+  .btn-editar { background: var(--verde-claro); border-color: var(--verde); color: var(--verde-oscuro); }
+  .btn-editar:hover { background: #D0EDD9; }
+  .btn-eliminar { background: #FEF0EE; border-color: #E0A090; color: #B03020; }
+  .btn-eliminar:hover { background: #FDDDD8; }
+
+  /* ===== VACÍO ===== */
+  .estado-vacio {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--texto-suave);
+    gap: 12px;
+    padding: 40px;
+    text-align: center;
+  }
+  .estado-vacio .icono { font-size: 3rem; }
+  .estado-vacio p { font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; letter-spacing: 0.05em; text-transform: uppercase; }
+
+  /* ===== TOAST ===== */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    opacity: 0;
+    visibility: hidden;
+    background: var(--verde);
+    color: #FFFFFF;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 12px 24px;
+    border-radius: 8px;
+    z-index: 999;
+    transition: transform 0.3s ease, opacity 0.3s ease, visibility 0s linear 0.3s;
+    pointer-events: none;
+    box-shadow: 0 4px 20px rgba(26,122,60,0.35);
+  }
+  #toast.visible {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+    visibility: visible;
+    transition: transform 0.3s ease, opacity 0.3s ease, visibility 0s linear 0s;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 480px) {
+    .footer-totales { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ===== CHIPS DE TUBOS ===== */
+  .tubos-lista-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+    min-height: 0;
+  }
+  .tubo-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--verde-claro);
+    border: 1.5px solid var(--borde);
+    border-radius: 6px;
+    padding: 4px 6px 4px 9px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--verde-oscuro);
+    transition: border-color 0.15s;
+  }
+  .tubo-chip:hover { border-color: var(--verde); }
+  .tubo-chip-valor {
+    cursor: pointer;
+    min-width: 20px;
+    text-align: center;
+  }
+  .tubo-chip-valor:hover { text-decoration: underline dotted; }
+  .tubo-chip-x {
+    background: none;
+    border: none;
+    color: #C07060;
+    cursor: pointer;
+    font-size: 0.72rem;
+    padding: 2px 3px;
+    line-height: 1;
+    border-radius: 3px;
+    transition: color 0.12s, background 0.12s;
+    font-weight: 700;
+  }
+  .tubo-chip-x:hover { color: #B03020; background: #FDDDD8; }
+
+  /* ===== BOTONES REDES SOCIALES ===== */
+  .btn-red {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: opacity 0.18s, transform 0.15s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    flex-shrink: 0;
+  }
+  .btn-red:hover { opacity: 0.85; transform: translateY(-2px); }
+  .btn-red:active { transform: translateY(0); }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--borde-fuerte); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ===== SPLASH ===== -->
+<section id="pantalla-splash" class="pantalla activa">
+  <div class="logo-splash">
+    <img src="boycode-logo.png" alt="BoyCode" style="width:180px;height:auto;margin:0 auto 8px;display:block;filter:drop-shadow(0 4px 24px rgba(0,0,0,0.4));"/>
+    <p>Software del campo colombiano</p>
+    <div class="app-nombre">Medida</div>
+    <div class="barra-carga"><div class="barra-carga-progreso" id="barra-progreso"></div></div>
+  </div>
+</section>
+
+<!-- ===== PANTALLA 2: INICIO ===== -->
+<section id="pantalla-inicio" class="pantalla">
+  <header class="app-header">
+    <span class="marca">BOYCODE · Medida</span>
+  </header>
+  <div class="main-content">
+    <div class="titulo-seccion" style="margin-bottom:32px; text-align:center; font-size:2.2rem;">Registro de Transplantada</div>
+    <button class="btn-primario" style="width:100%;max-width:320px;justify-content:center;font-size:1.1rem;padding:18px;" onclick="irANuevoContrato()">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      Nuevo Contrato
+    </button>
+    <button class="btn-secundario" style="width:100%;max-width:320px;text-align:center;font-size:1.05rem;padding:16px;" onclick="irAContratosPrevios()">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:inline;margin-right:6px;vertical-align:middle"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Contratos Previos
+    </button>
+  </div>
+  <footer style="text-align:center;padding:20px 16px 24px;background:var(--fondo-tarjeta);border-top:1.5px solid var(--borde);flex-shrink:0;">
+    <p style="font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;letter-spacing:0.08em;color:var(--texto-secundario);text-transform:uppercase;margin-bottom:14px;">
+      BOYCODE · Carlos Arévalo &nbsp;·&nbsp; Samacá, Boyacá © 2026
+    </p>
+    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+      <!-- WhatsApp -->
+      <a href="https://wa.me/573007980083" target="_blank" class="btn-red" style="background:#25D366;color:#fff;" title="WhatsApp">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      </a>
+      <!-- Facebook -->
+      <a href="https://www.facebook.com/carlos.arevalo.124053" target="_blank" class="btn-red" style="background:#1877F2;color:#fff;" title="Facebook">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+      </a>
+      <!-- LinkedIn -->
+      <a href="https://www.linkedin.com/in/carlos-arevalo-488438258/" target="_blank" class="btn-red" style="background:#0A66C2;color:#fff;" title="LinkedIn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      </a>
+      <!-- X / Twitter -->
+      <a href="https://x.com/arev69291" target="_blank" class="btn-red" style="background:#000000;color:#fff;" title="X (Twitter)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <!-- GitHub -->
+      <a href="https://github.com/Carlos95gomez" target="_blank" class="btn-red" style="background:#24292F;color:#fff;" title="GitHub">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+      </a>
+    </div>
+  </footer>
+</section>
+
+<!-- ===== PANTALLA 3: CONTRATO ===== -->
+<section id="pantalla-contrato" class="pantalla">
+  <header class="header-contrato">
+    <div class="fila-1">
+      <button class="btn-icono" onclick="volverAInicio()" title="Volver">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      </button>
+      <input type="text" id="campo-predio" class="campo-header" placeholder="Predio / Patrón" maxlength="60"/>
+      <input type="date" id="campo-fecha" class="campo-header" style="max-width:160px;"/>
+      <button class="btn-icono" onclick="abrirConfiguracion()" title="Configuración">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="lista-obreros" id="lista-obreros"></div>
+
+  <div style="padding:12px 16px 6px; flex-shrink:0;">
+    <button class="btn-secundario" style="width:100%;text-align:center;" onclick="agregarObrero()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="display:inline;margin-right:6px;vertical-align:middle"><path d="M12 5v14M5 12h14"/></svg>
+      Nuevo Obrero
+    </button>
+  </div>
+
+  <footer class="footer-contrato">
+    <div class="footer-totales">
+      <div class="total-item">
+        <div class="total-valor" id="total-tubos-display">0</div>
+        <div class="total-etiqueta">Total Tubos</div>
+      </div>
+      <div class="total-item">
+        <div class="total-valor" id="total-melgas-display">0</div>
+        <div class="total-etiqueta">Total Melgas</div>
+      </div>
+      <div class="total-item">
+        <div class="total-valor" id="costo-contrato-display">$0</div>
+        <div class="total-etiqueta">Costo Contrato</div>
+      </div>
+    </div>
+    <button class="btn-primario" style="width:100%;justify-content:center;" onclick="guardarContrato()">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Guardar Contrato
+    </button>
+  </footer>
+</section>
+
+<!-- ===== PANTALLA 4: CONTRATOS PREVIOS ===== -->
+<section id="pantalla-previos" class="pantalla">
+  <header class="app-header">
+    <button class="btn-icono" onclick="mostrarPantalla('inicio')" title="Volver">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <span class="marca" style="font-size:1.1rem;">Contratos Guardados</span>
+    <div style="width:38px;"></div>
+  </header>
+  <div id="contenedor-previos" class="lista-contratos"></div>
+</section>
+
+<!-- ===== MODAL CONFIGURACIÓN ===== -->
+<div class="modal-overlay" id="modal-config">
+  <div class="modal-caja">
+    <div class="modal-titulo">⚙ Configuración</div>
+    <label class="label-modal">Surcos</label>
+    <input type="number" id="config-surcos" class="campo-modal" placeholder="Ej: 12, 13 o 14" min="1" max="30"/>
+    <label class="label-modal">Divisor (45 ó 48)</label>
+    <input type="number" id="config-divisor" class="campo-modal" placeholder="Ej: 45 ó 48" min="1"/>
+    <label class="label-modal">Precio por melga ($)</label>
+    <input type="number" id="config-precio" class="campo-modal" placeholder="Ej: 26000" min="1"/>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn-primario" style="flex:1;justify-content:center;" onclick="guardarConfiguracion()">Aplicar</button>
+      <button class="btn-secundario" onclick="cerrarConfiguracion()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div id="toast">Contrato guardado</div>
+
+<script>
+// ============================================================
+// ESTADO GLOBAL DE LA APLICACIÓN
+// ============================================================
+const estado = {
+  contratoActualId: null,
+  obreros: [],
+  configuracion: {
+    surcos: 13,
+    divisor: 45,
+    precio: 26000
+  }
+};
+
+let contadorObrero = 0;
+
+// ============================================================
+// BASE DE DATOS – IndexedDB
+// ============================================================
+let db;
+
+function abrirBaseDeDatos() {
+  return new Promise((resolve, reject) => {
+    const solicitud = indexedDB.open('MedidaBoycode', 2);
+
+    solicitud.onupgradeneeded = (evento) => {
+      const baseDatos = evento.target.result;
+      if (!baseDatos.objectStoreNames.contains('contratos')) {
+        const tablaContratos = baseDatos.createObjectStore('contratos', { keyPath: 'id', autoIncrement: true });
+        tablaContratos.createIndex('porFecha', 'fecha', { unique: false });
+      }
+      if (!baseDatos.objectStoreNames.contains('obreros')) {
+        const tablaObreros = baseDatos.createObjectStore('obreros', { keyPath: 'id', autoIncrement: true });
+        tablaObreros.createIndex('porContrato', 'contratoId', { unique: false });
+      }
+    };
+
+    solicitud.onsuccess = (evento) => { db = evento.target.result; resolve(db); };
+    solicitud.onerror = (evento) => { console.error('Error DB:', evento.target.error); reject(evento.target.error); };
+  });
+}
+
+function guardarContratoEnDB(datosContrato, listaObreros) {
+  return new Promise((resolve, reject) => {
+    const transaccion = db.transaction(['contratos', 'obreros'], 'readwrite');
+    const tablaContratos = transaccion.objectStore('contratos');
+    const tablaObreros = transaccion.objectStore('obreros');
+
+    const solicitudContrato = tablaContratos.put(datosContrato);
+    solicitudContrato.onsuccess = (evento) => {
+      const contratoId = evento.target.result;
+      const indice = tablaObreros.index('porContrato');
+
+      // Primero eliminar obreros viejos si es edición
+      indice.openCursor(IDBKeyRange.only(contratoId)).onsuccess = (ev) => {
+        const cursor = ev.target.result;
+        if (cursor) { tablaObreros.delete(cursor.primaryKey); cursor.continue(); }
+        else {
+          // Insertar obreros nuevos — sin idLocal (es solo de sesión, no va a DB)
+          listaObreros.forEach((obrero, i) => {
+            const { idLocal, ...obreroLimpio } = obrero;
+            tablaObreros.put({ ...obreroLimpio, contratoId, orden: i });
+          });
+        }
+      };
+    };
+
+    // resolve y reject van en la transacción completa, no en el forEach
+    transaccion.oncomplete = () => resolve(datosContrato.id || solicitudContrato.result);
+    transaccion.onerror = (ev) => reject(ev.target.error);
+    transaccion.onabort = (ev) => reject(ev.target.error);
+  });
+}
+
+function obtenerTodosLosContratos() {
+  return new Promise((resolve, reject) => {
+    const transaccion = db.transaction(['contratos'], 'readonly');
+    const tabla = transaccion.objectStore('contratos');
+    const solicitud = tabla.getAll();
+    solicitud.onsuccess = (ev) => resolve(ev.target.result.reverse());
+    solicitud.onerror = (ev) => reject(ev.target.error);
+  });
+}
+
+function obtenerObrerosPorContrato(contratoId) {
+  return new Promise((resolve, reject) => {
+    const transaccion = db.transaction(['obreros'], 'readonly');
+    const tabla = transaccion.objectStore('obreros');
+    const indice = tabla.index('porContrato');
+    const solicitud = indice.getAll(IDBKeyRange.only(contratoId));
+    solicitud.onsuccess = (ev) => resolve(ev.target.result.sort((a, b) => a.orden - b.orden));
+    solicitud.onerror = (ev) => reject(ev.target.error);
+  });
+}
+
+function eliminarContrato(contratoId) {
+  return new Promise((resolve, reject) => {
+    const transaccion = db.transaction(['contratos', 'obreros'], 'readwrite');
+    const tablaContratos = transaccion.objectStore('contratos');
+    const tablaObreros = transaccion.objectStore('obreros');
+    tablaContratos.delete(contratoId);
+    const indice = tablaObreros.index('porContrato');
+    indice.openCursor(IDBKeyRange.only(contratoId)).onsuccess = (ev) => {
+      const cursor = ev.target.result;
+      if (cursor) { tablaObreros.delete(cursor.primaryKey); cursor.continue(); }
+    };
+    transaccion.oncomplete = () => resolve();
+    transaccion.onerror = (ev) => reject(ev.target.error);
+  });
+}
+
+// ============================================================
+// NAVEGACIÓN
+// ============================================================
+function mostrarPantalla(nombre) {
+  document.querySelectorAll('.pantalla').forEach(p => p.classList.remove('activa'));
+  document.getElementById(`pantalla-${nombre}`).classList.add('activa');
+}
+
+function irANuevoContrato() {
+  estado.contratoActualId = null;
+  estado.obreros = [];
+  contadorObrero = 0;
+  document.getElementById('campo-predio').value = '';
+  document.getElementById('campo-fecha').value = hoyComoISO();
+  document.getElementById('lista-obreros').innerHTML = '';
+  agregarObrero();
+  actualizarTotales();
+  mostrarPantalla('contrato');
+}
+
+async function irAContratosPrevios() {
+  mostrarPantalla('previos');
+  await renderizarContratosPrevios();
+}
+
+function volverAInicio() { mostrarPantalla('inicio'); }
+
+// ============================================================
+// CONFIGURACIÓN
+// ============================================================
+function abrirConfiguracion() {
+  document.getElementById('config-surcos').value = estado.configuracion.surcos;
+  document.getElementById('config-divisor').value = estado.configuracion.divisor;
+  document.getElementById('config-precio').value = estado.configuracion.precio;
+  document.getElementById('modal-config').classList.add('abierto');
+}
+
+function cerrarConfiguracion() {
+  document.getElementById('modal-config').classList.remove('abierto');
+}
+
+function guardarConfiguracion() {
+  const surcos = parseFloat(document.getElementById('config-surcos').value) || 13;
+  const divisor = parseFloat(document.getElementById('config-divisor').value) || 45;
+  const precio = parseFloat(document.getElementById('config-precio').value) || 26000;
+  estado.configuracion = { surcos, divisor, precio };
+  cerrarConfiguracion();
+  recalcularTodosLosSaldos();
+  actualizarTotales();
+}
+
+// ============================================================
+// OBREROS
+// ============================================================
+function agregarObrero(datosIniciales) {
+  contadorObrero++;
+  const idLocal = contadorObrero;
+
+  const obrero = {
+    idLocal,
+    nombre: datosIniciales?.nombre || '',
+    tubos: datosIniciales?.tubos || [],
+    totalTubos: datosIniciales?.totalTubos || 0,
+    melgas: datosIniciales?.melgas || 0,
+    saldo: datosIniciales?.saldo || 0,
+    estado: datosIniciales?.estado || 'pendiente'
+  };
+  estado.obreros.push(obrero);
+
+  const tarjeta = document.createElement('div');
+  tarjeta.className = `tarjeta-obrero ${obrero.estado}`;
+  tarjeta.id = `obrero-${idLocal}`;
+  tarjeta.innerHTML = construirHTMLObrero(idLocal, estado.obreros.length, obrero);
+  document.getElementById('lista-obreros').appendChild(tarjeta);
+
+  if (obrero.tubos.length > 0) actualizarResumenTubos(idLocal, obrero.tubos);
+  tarjeta.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function construirHTMLObrero(idLocal, numero, obrero) {
+  const saldoFormateado = formatearPesos(obrero.saldo);
+  const estadoClase = obrero.estado === 'pagado' ? 'pagado' : 'pendiente';
+
+  return `
+    <div class="obrero-fila1">
+      <span class="num-obrero">#${numero}</span>
+      <input
+        type="text"
+        class="campo-obrero"
+        placeholder="Nombre del obrero"
+        value="${escaparHTML(obrero.nombre)}"
+        oninput="actualizarNombreObrero(${idLocal}, this.value)"
+        style="grid-column: 2 / span 2;"
+      />
+    </div>
+
+    <div style="display:flex;gap:6px;align-items:flex-end;margin-bottom:6px;flex-wrap:wrap;">
+      <div style="flex-shrink:0;">
+        <div class="etiqueta-mini">Agregar tubo</div>
+        <div style="display:flex;gap:6px;">
+          <input
+            type="number"
+            class="campo-obrero"
+            placeholder="0.0"
+            id="input-tubo-${idLocal}"
+            step="0.1"
+            min="0"
+            onkeydown="teclaEnTubos(event, ${idLocal})"
+            style="width:88px;"
+          />
+          <button class="btn-icono" onclick="agregarTubo(${idLocal})" title="Agregar tubo" style="border-color:var(--verde);color:var(--verde);padding:8px 14px;background:var(--verde-claro);">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </div>
+      <div style="flex:1;min-width:80px;">
+        <div class="etiqueta-mini">Total tubos</div>
+        <div class="valor-campo" id="total-obrero-${idLocal}">${obrero.totalTubos.toFixed(1)}</div>
+      </div>
+      <div style="flex:1;min-width:90px;">
+        <div class="etiqueta-mini">Saldo</div>
+        <div class="valor-campo" id="saldo-obrero-${idLocal}" style="color:var(--verde);">${saldoFormateado}</div>
+      </div>
+      <div style="flex-shrink:0;">
+        <div class="etiqueta-mini">Estado</div>
+        <select
+          class="select-estado ${estadoClase}"
+          id="estado-obrero-${idLocal}"
+          onchange="cambiarEstadoObrero(${idLocal}, this.value)"
+        >
+          <option value="pendiente" ${obrero.estado === 'pendiente' ? 'selected' : ''}>⏳ Pend.</option>
+          <option value="pagado" ${obrero.estado === 'pagado' ? 'selected' : ''}>✓ Pagado</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="tubos-lista-${idLocal}" class="tubos-lista-chips"></div>
+  `;
+}
+
+function agregarTubo(idLocal) {
+  const campoInput = document.getElementById(`input-tubo-${idLocal}`);
+  const valor = parseFloat(campoInput.value);
+  if (isNaN(valor) || valor <= 0) { campoInput.focus(); return; }
+
+  const obrero = encontrarObrero(idLocal);
+  if (!obrero) return;
+
+  obrero.tubos.push(valor);
+  recalcularObrero(obrero);
+  actualizarResumenTubos(idLocal, obrero.tubos);
+  actualizarDisplayObrero(idLocal, obrero);
+  campoInput.value = '';
+  campoInput.focus();
+  actualizarTotales();
+}
+
+function teclaEnTubos(evento, idLocal) {
+  if (evento.key === 'Enter') { evento.preventDefault(); agregarTubo(idLocal); }
+}
+
+function actualizarResumenTubos(idLocal, tubos) {
+  const contenedor = document.getElementById(`tubos-lista-${idLocal}`);
+  if (!contenedor) return;
+  contenedor.innerHTML = '';
+  if (tubos.length === 0) return;
+
+  tubos.forEach((valor, indice) => {
+    const chip = document.createElement('div');
+    chip.className = 'tubo-chip';
+    chip.id = `chip-${idLocal}-${indice}`;
+
+    const textoVal = document.createElement('span');
+    textoVal.className = 'tubo-chip-valor';
+    textoVal.textContent = valor % 1 === 0 ? valor.toFixed(0) : valor.toFixed(1);
+    textoVal.title = 'Tocar para editar';
+    textoVal.onclick = () => editarChip(idLocal, indice);
+
+    const btnX = document.createElement('button');
+    btnX.className = 'tubo-chip-x';
+    btnX.innerHTML = '✕';
+    btnX.title = 'Eliminar este tubo';
+    btnX.onclick = (e) => { e.stopPropagation(); eliminarTuboPorIndice(idLocal, indice); };
+
+    chip.appendChild(textoVal);
+    chip.appendChild(btnX);
+    contenedor.appendChild(chip);
+  });
+}
+
+function editarChip(idLocal, indice) {
+  const obrero = encontrarObrero(idLocal);
+  if (!obrero) return;
+  const chip = document.getElementById(`chip-${idLocal}-${indice}`);
+  if (!chip || chip.querySelector('input')) return;
+
+  const valorActual = obrero.tubos[indice];
+  chip.innerHTML = '';
+
+  const inputEdit = document.createElement('input');
+  inputEdit.type = 'number';
+  inputEdit.step = '0.1';
+  inputEdit.min = '0';
+  inputEdit.value = valorActual;
+  inputEdit.style.cssText = 'width:72px;background:var(--fondo-input);border:1.5px solid var(--verde);border-radius:4px;color:var(--texto);font-size:0.85rem;padding:3px 6px;outline:none;';
+  chip.appendChild(inputEdit);
+  inputEdit.focus();
+  inputEdit.select();
+
+  const confirmarEdicion = () => {
+    const nuevoValor = parseFloat(inputEdit.value);
+    if (!isNaN(nuevoValor) && nuevoValor > 0) obrero.tubos[indice] = nuevoValor;
+    recalcularObrero(obrero);
+    actualizarResumenTubos(idLocal, obrero.tubos);
+    actualizarDisplayObrero(idLocal, obrero);
+    actualizarTotales();
+  };
+
+  inputEdit.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); inputEdit.blur(); }
+    if (e.key === 'Escape') { obrero.tubos[indice] = valorActual; inputEdit.blur(); }
+  });
+  inputEdit.addEventListener('blur', confirmarEdicion);
+}
+
+function eliminarTuboPorIndice(idLocal, indice) {
+  const obrero = encontrarObrero(idLocal);
+  if (!obrero) return;
+  obrero.tubos.splice(indice, 1);
+  recalcularObrero(obrero);
+  actualizarResumenTubos(idLocal, obrero.tubos);
+  actualizarDisplayObrero(idLocal, obrero);
+  actualizarTotales();
+}
+
+function recalcularObrero(obrero) {
+  const { surcos, divisor, precio } = estado.configuracion;
+  obrero.totalTubos = obrero.tubos.reduce((acc, t) => acc + t, 0);
+  obrero.melgas = (obrero.totalTubos * surcos) / divisor;
+  obrero.saldo = obrero.melgas * precio;
+}
+
+function recalcularTodosLosSaldos() {
+  estado.obreros.forEach(obrero => {
+    recalcularObrero(obrero);
+    actualizarDisplayObrero(obrero.idLocal, obrero);
+  });
+}
+
+function actualizarDisplayObrero(idLocal, obrero) {
+  const elTotal = document.getElementById(`total-obrero-${idLocal}`);
+  const elSaldo = document.getElementById(`saldo-obrero-${idLocal}`);
+  if (elTotal) elTotal.textContent = obrero.totalTubos.toFixed(1);
+  if (elSaldo) elSaldo.textContent = formatearPesos(obrero.saldo);
+}
+
+function actualizarNombreObrero(idLocal, nombre) {
+  const obrero = encontrarObrero(idLocal);
+  if (obrero) obrero.nombre = nombre.trim();
+}
+
+function cambiarEstadoObrero(idLocal, nuevoEstado) {
+  const obrero = encontrarObrero(idLocal);
+  if (!obrero) return;
+  obrero.estado = nuevoEstado;
+
+  const tarjeta = document.getElementById(`obrero-${idLocal}`);
+  const selectEl = document.getElementById(`estado-obrero-${idLocal}`);
+  if (tarjeta) tarjeta.className = `tarjeta-obrero ${nuevoEstado}`;
+  if (selectEl) selectEl.className = `select-estado ${nuevoEstado}`;
+
+  // Reordenar: pendientes arriba, pagados abajo (sort estable)
+  estado.obreros.sort((a, b) => {
+    if (a.estado === b.estado) return 0;
+    return a.estado === 'pendiente' ? -1 : 1;
+  });
+
+  const contenedor = document.getElementById('lista-obreros');
+  estado.obreros.forEach(o => {
+    const el = document.getElementById(`obrero-${o.idLocal}`);
+    if (el) contenedor.appendChild(el);
+  });
+
+  renumerarObreros();
+}
+
+function eliminarObreroDOM(idLocal) {
+  const tarjeta = document.getElementById(`obrero-${idLocal}`);
+  if (tarjeta) tarjeta.remove();
+  estado.obreros = estado.obreros.filter(o => o.idLocal !== idLocal);
+  renumerarObreros();
+  actualizarTotales();
+}
+
+function renumerarObreros() {
+  const tarjetas = document.querySelectorAll('.tarjeta-obrero');
+  tarjetas.forEach((tarjeta, i) => {
+    const span = tarjeta.querySelector('.num-obrero');
+    if (span) span.textContent = `#${i + 1}`;
+  });
+}
+
+function encontrarObrero(idLocal) {
+  return estado.obreros.find(o => o.idLocal === idLocal);
+}
+
+// ============================================================
+// TOTALES
+// ============================================================
+function actualizarTotales() {
+  let totalTubos = 0;
+  let totalMelgas = 0;
+  estado.obreros.forEach(obrero => {
+    totalTubos += obrero.totalTubos;
+    totalMelgas += obrero.melgas;
+  });
+  const costoContrato = totalMelgas * estado.configuracion.precio;
+  document.getElementById('total-tubos-display').textContent = totalTubos.toFixed(1);
+  document.getElementById('total-melgas-display').textContent = totalMelgas.toFixed(2);
+  document.getElementById('costo-contrato-display').textContent = formatearPesos(costoContrato);
+}
+
+// ============================================================
+// GUARDAR CONTRATO
+// ============================================================
+async function guardarContrato() {
+  const nombrePredio = document.getElementById('campo-predio').value.trim();
+  const fecha = document.getElementById('campo-fecha').value;
+
+  if (!nombrePredio) {
+    alert('Por favor escribe el nombre del predio o patrón.');
+    document.getElementById('campo-predio').focus();
+    return;
+  }
+  if (estado.obreros.length === 0) {
+    alert('Agrega al menos un obrero antes de guardar.');
+    return;
+  }
+
+  // Sincronizar nombres desde el DOM al estado (captura nombres no confirmados en móvil)
+  estado.obreros.forEach(obrero => {
+    const campoNombre = document.querySelector(`#obrero-${obrero.idLocal} input[type="text"]`);
+    if (campoNombre) obrero.nombre = campoNombre.value.trim();
+  });
+
+  let totalTubos = 0, totalMelgas = 0;
+  estado.obreros.forEach(o => { totalTubos += o.totalTubos; totalMelgas += o.melgas; });
+
+  const datosContrato = {
+    nombrePredio, fecha,
+    surcos: estado.configuracion.surcos,
+    divisor: estado.configuracion.divisor,
+    precio: estado.configuracion.precio,
+    totalTubos, totalMelgas,
+    costoTotal: totalMelgas * estado.configuracion.precio,
+    fechaCreacion: new Date().toISOString()
+  };
+
+  // Si es edición conservar el id para que IndexedDB haga PUT en vez de INSERT
+  if (estado.contratoActualId !== null) datosContrato.id = estado.contratoActualId;
+
+  try {
+    const idGuardado = await guardarContratoEnDB(datosContrato, estado.obreros);
+    estado.contratoActualId = idGuardado;
+    mostrarToast('¡Contrato guardado!');
+    setTimeout(() => mostrarPantalla('inicio'), 1200);
+  } catch (error) {
+    console.error('Error guardando contrato:', error);
+    alert('Error al guardar. Revisa los datos e intenta de nuevo.');
+  }
+}
+
+// ============================================================
+// CONTRATOS PREVIOS
+// ============================================================
+async function renderizarContratosPrevios() {
+  const contenedor = document.getElementById('contenedor-previos');
+  contenedor.innerHTML = '';
+  const contratos = await obtenerTodosLosContratos();
+
+  if (contratos.length === 0) {
+    contenedor.innerHTML = `
+      <div class="estado-vacio">
+        <div class="icono">📋</div>
+        <p>No hay contratos guardados aún</p>
+      </div>`;
+    return;
+  }
+
+  contratos.forEach(contrato => {
+    const tarjeta = document.createElement('div');
+    tarjeta.className = 'tarjeta-contrato';
+    const fechaFormateada = contrato.fecha
+      ? new Date(contrato.fecha + 'T12:00:00').toLocaleDateString('es-CO', { day:'numeric', month:'long', year:'numeric' })
+      : 'Sin fecha';
+
+    tarjeta.innerHTML = `
+      <div class="contrato-nombre">${escaparHTML(contrato.nombrePredio)}</div>
+      <div class="contrato-meta">
+        <span>${fechaFormateada}</span>
+        <span>Surcos: ${contrato.surcos}</span>
+        <span>Divisor: ${contrato.divisor}</span>
+        <span>Precio: ${formatearPesos(contrato.precio)}</span>
+      </div>
+      <div class="contrato-meta" style="margin-top:4px;">
+        <span>Tubos: <strong style="color:var(--verde-oscuro);">${(contrato.totalTubos||0).toFixed(1)}</strong></span>
+        <span>Melgas: <strong style="color:var(--verde-oscuro);">${(contrato.totalMelgas||0).toFixed(2)}</strong></span>
+        <span>Total: <strong style="color:var(--verde);">${formatearPesos(contrato.costoTotal||0)}</strong></span>
+      </div>
+      <div class="contrato-acciones">
+        <button class="btn-accion btn-editar" onclick="editarContrato(${contrato.id})">✏ Editar / Ver</button>
+        <button class="btn-accion btn-eliminar" onclick="confirmarEliminarContrato(${contrato.id}, '${escaparHTML(contrato.nombrePredio)}')">✕ Eliminar</button>
+      </div>`;
+    contenedor.appendChild(tarjeta);
+  });
+}
+
+async function editarContrato(contratoId) {
+  const transaccion = db.transaction(['contratos'], 'readonly');
+  const tabla = transaccion.objectStore('contratos');
+  const solicitud = tabla.get(contratoId);
+
+  solicitud.onsuccess = async (evento) => {
+    const contrato = evento.target.result;
+    if (!contrato) return;
+
+    estado.configuracion = { surcos: contrato.surcos, divisor: contrato.divisor, precio: contrato.precio };
+    estado.contratoActualId = contratoId;
+    estado.obreros = [];
+    contadorObrero = 0;
+
+    document.getElementById('campo-predio').value = contrato.nombrePredio;
+    document.getElementById('campo-fecha').value = contrato.fecha || '';
+    document.getElementById('lista-obreros').innerHTML = '';
+
+    const obreros = await obtenerObrerosPorContrato(contratoId);
+    obreros.forEach(obrero => {
+      agregarObrero({
+        nombre: obrero.nombre,
+        tubos: obrero.tubos || [],
+        totalTubos: obrero.totalTubos || 0,
+        melgas: obrero.melgas || 0,
+        saldo: obrero.saldo || 0,
+        estado: obrero.estado || 'pendiente'
+      });
+    });
+
+    actualizarTotales();
+    mostrarPantalla('contrato');
+  };
+}
+
+async function confirmarEliminarContrato(contratoId, nombrePredio) {
+  if (!confirm(`¿Eliminar el contrato de "${nombrePredio}"? Esta acción no se puede deshacer.`)) return;
+  await eliminarContrato(contratoId);
+  mostrarToast('Contrato eliminado');
+  await renderizarContratosPrevios();
+}
+
+// ============================================================
+// UTILIDADES
+// ============================================================
+function formatearPesos(valor) {
+  if (isNaN(valor)) return '$0';
+  return '$' + Math.round(valor).toLocaleString('es-CO');
+}
+
+function escaparHTML(texto) {
+  return String(texto)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function hoyComoISO() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function mostrarToast(mensaje) {
+  const toast = document.getElementById('toast');
+  toast.textContent = mensaje;
+  toast.classList.add('visible');
+  setTimeout(() => toast.classList.remove('visible'), 2500);
+}
+
+// ============================================================
+// ARRANQUE
+// ============================================================
+async function iniciarApp() {
+  setTimeout(() => {
+    document.getElementById('barra-progreso').style.width = '100%';
+  }, 100);
+
+  try {
+    await abrirBaseDeDatos();
+  } catch (error) {
+    console.error('No se pudo abrir la base de datos:', error);
+  }
+
+  await new Promise(resolve => setTimeout(resolve, 3200));
+  mostrarPantalla('inicio');
+}
+
+document.addEventListener('DOMContentLoaded', iniciarApp);
+
+// ═══ Registro del Service Worker (PWA offline) ═══
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(reg => console.log('[SW] Registrado:', reg.scope))
+      .catch(err => console.warn('[SW] Error al registrar:', err));
+  });
+}
+</script>
+</body>
+</html>
