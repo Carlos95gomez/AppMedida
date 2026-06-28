@@ -250,6 +250,34 @@
   .campo-header:focus { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(26,122,60,0.12); }
   .campo-header::placeholder { color: var(--texto-suave); }
 
+  /* ===== FILTRO POR NOMBRE ===== */
+.fila-filtro {
+  display: flex; align-items: center; gap: 6px; margin-top: 8px;
+  background: var(--fondo-input); border: 1.5px solid var(--borde);
+  border-radius: 6px; padding: 0 10px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.fila-filtro:focus-within { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(26,122,60,0.10); }
+.fila-filtro svg { color: var(--texto-suave); flex-shrink: 0; }
+.input-filtro {
+  flex: 1; background: none; border: none; outline: none;
+  color: var(--texto); font-family: 'Barlow', sans-serif;
+  font-size: 0.88rem; padding: 8px 0;
+}
+.input-filtro::placeholder { color: var(--texto-suave); }
+.btn-limpiar-filtro {
+  background: none; border: none; cursor: pointer; color: var(--texto-suave);
+  font-size: 0.9rem; padding: 4px; line-height: 1; border-radius: 4px;
+  display: none; transition: color 0.12s;
+}
+.btn-limpiar-filtro:hover { color: var(--texto); }
+.badge-filtro {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.05em; color: var(--verde); background: var(--verde-claro);
+  border-radius: 10px; padding: 2px 7px; display: none; flex-shrink: 0;
+}
+.tarjeta-obrero.filtro-oculta { display: none; }
+
   /* ===== LISTA DE OBREROS ===== */
   .lista-obreros {
     flex: 1;
@@ -678,6 +706,24 @@
         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
       </button>
     </div>
+    <!-- ===== BARRA DE BÚSQUEDA ===== -->
+    <div class="fila-filtro">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+      </svg>
+      <input
+        type="text"
+        id="input-filtro-nombre"
+        class="input-filtro"
+        placeholder="Buscar obrero por nombre…"
+        oninput="filtrarObreros(this.value)"
+        autocomplete="off"
+        autocorrect="off"
+        spellcheck="false"
+      />
+      <span class="badge-filtro" id="badge-filtro" title="Obreros encontrados"></span>
+      <button class="btn-limpiar-filtro" id="btn-limpiar-filtro" onclick="limpiarFiltro()" title="Limpiar búsqueda">✕</button>
+    </div>
   </header>
 
   <div class="lista-obreros" id="lista-obreros"></div>
@@ -881,6 +927,41 @@ async function irAContratosPrevios() {
 
 function volverAInicio() { mostrarPantalla('inicio'); }
 
+// ============================================================
+// FILTRO POR NOMBRE DE OBRERO
+// ============================================================
+function filtrarObreros(texto) {
+  const termino = texto.trim().toLowerCase();
+  const tarjetas = document.querySelectorAll('.tarjeta-obrero');
+  let visibles = 0;
+  tarjetas.forEach(tarjeta => {
+    const inputNombre = tarjeta.querySelector('input[type="text"]');
+    const nombre = (inputNombre ? inputNombre.value : '').toLowerCase();
+    if (!termino || nombre.includes(termino)) {
+      tarjeta.classList.remove('filtro-oculta');
+      visibles++;
+    } else {
+      tarjeta.classList.add('filtro-oculta');
+    }
+  });
+  const btnLimpiar = document.getElementById('btn-limpiar-filtro');
+  const badge = document.getElementById('badge-filtro');
+  if (termino) {
+    btnLimpiar.style.display = 'block';
+    badge.style.display = 'inline-block';
+    badge.textContent = visibles;
+  } else {
+    btnLimpiar.style.display = 'none';
+    badge.style.display = 'none';
+  }
+}
+
+function limpiarFiltro() {
+  const input = document.getElementById('input-filtro-nombre');
+  if (input) input.value = '';
+  filtrarObreros('');
+}
+  
 // ============================================================
 // CONFIGURACIÓN
 // ============================================================
