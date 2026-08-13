@@ -1054,6 +1054,10 @@ function construirHTMLObrero(idLocal, numero, obrero) {
         <div class="etiqueta-mini">Total tubos</div>
         <div class="valor-campo" id="total-obrero-${idLocal}">${obrero.totalTubos.toFixed(1)}</div>
       </div>
+      <div style="flex:1;min-width:80px;">
+        <div class="etiqueta-mini">Melgas</div>
+        <div class="valor-campo" id="melgas-obrero-${idLocal}">${obrero.melgas.toFixed(2)}</div>
+      </div>
       <div style="flex:1;min-width:90px;">
         <div class="etiqueta-mini">Saldo</div>
         <div class="valor-campo" id="saldo-obrero-${idLocal}" style="color:var(--verde);">${saldoFormateado}</div>
@@ -1186,8 +1190,10 @@ function recalcularTodosLosSaldos() {
 
 function actualizarDisplayObrero(idLocal, obrero) {
   const elTotal = document.getElementById(`total-obrero-${idLocal}`);
+  const elMelgas = document.getElementById(`melgas-obrero-${idLocal}`);
   const elSaldo = document.getElementById(`saldo-obrero-${idLocal}`);
   if (elTotal) elTotal.textContent = obrero.totalTubos.toFixed(1);
+  if (elMelgas) elMelgas.textContent = obrero.melgas.toFixed(2);
   if (elSaldo) elSaldo.textContent = formatearPesos(obrero.saldo);
 }
 
