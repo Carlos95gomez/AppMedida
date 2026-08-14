@@ -652,6 +652,9 @@
 <section id="pantalla-inicio" class="pantalla">
   <header class="app-header">
     <span class="marca">BOYCODE · Medida</span>
+    <button class="btn-icono" onclick="abrirCompartir()" title="Compartir app">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+    </button>
   </header>
   <div class="main-content">
     <div class="titulo-seccion" style="margin-bottom:32px; text-align:center; font-size:2.2rem;">Registro de Transplantada</div>
@@ -840,6 +843,25 @@
   </footer>
 </section>
 
+<!-- ===== MODAL COMPARTIR (QR de la app) ===== -->
+<div class="modal-overlay" id="modal-compartir">
+  <div class="modal-caja" style="max-width:300px;text-align:center;">
+    <div class="modal-titulo" style="text-align:center;">📤 Compartir Medida</div>
+    <div style="display:flex;justify-content:center;margin-bottom:14px;">
+      <img src="qr-medida.png" alt="QR para compartir Medida" width="220" height="220" style="border-radius:10px;border:1.5px solid var(--borde);"/>
+    </div>
+    <div id="texto-link-compartir" style="background:var(--fondo-input);border:1.5px solid var(--borde);border-radius:6px;padding:10px 12px;font-family:'Barlow', sans-serif;font-size:0.78rem;color:var(--texto-secundario);word-break:break-all;margin-bottom:14px;"></div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-primario" style="flex:1;justify-content:center;" onclick="copiarLinkCompartir()">Copiar enlace</button>
+      <button class="btn-secundario" onclick="cerrarCompartir()">Cerrar</button>
+    </div>
+    <button class="btn-secundario" id="btn-compartir-nativo" style="width:100%;margin-top:10px;display:none;" onclick="compartirNativo()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" style="display:inline;margin-right:6px;vertical-align:middle"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      Compartir vía…
+    </button>
+  </div>
+</div>
+  
 <!-- ===== MODAL CONFIGURACIÓN CALCULADORA (independiente de Configuración de Contrato) ===== -->
 <div class="modal-overlay" id="modal-config-calc">
   <div class="modal-caja">
@@ -1079,6 +1101,41 @@ function guardarConfiguracion() {
   actualizarTotales();
 }
 
+// ============================================================
+// COMPARTIR (QR de la app — imagen estática qr-medida.png)
+// ============================================================
+function abrirCompartir() {
+  const url = window.location.origin + window.location.pathname;
+  document.getElementById('texto-link-compartir').textContent = url;
+
+  const btnNativo = document.getElementById('btn-compartir-nativo');
+  btnNativo.style.display = (navigator.share) ? 'block' : 'none';
+
+  document.getElementById('modal-compartir').classList.add('abierto');
+}
+
+function cerrarCompartir() {
+  document.getElementById('modal-compartir').classList.remove('abierto');
+}
+
+function copiarLinkCompartir() {
+  const url = document.getElementById('texto-link-compartir').textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url)
+      .then(() => mostrarToast('Enlace copiado'))
+      .catch(() => mostrarToast('No se pudo copiar el enlace'));
+  } else {
+    mostrarToast('No se pudo copiar el enlace');
+  }
+}
+
+function compartirNativo() {
+  const url = document.getElementById('texto-link-compartir').textContent;
+  if (navigator.share) {
+    navigator.share({ title: 'Medida – BoyCode', text: 'Registro de Transplantada', url }).catch(() => {});
+  }
+}
+  
 // ============================================================
 // CALCULADORA RÁPIDA (independiente de Contratos — no toca `estado`)
 // ============================================================
